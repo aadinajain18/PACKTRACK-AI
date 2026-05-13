@@ -1,7 +1,7 @@
 import cv2
 import os
 import albumentations as A
-import numpy as np
+
 
 # Define the augmentation pipeline
 # This simulates real-world retail environments: bad lighting, motion blur, and angles

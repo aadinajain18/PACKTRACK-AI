@@ -1,5 +1,5 @@
 import numpy as np
-import tensorflow as tf
+
 from tensorflow.keras.models import load_model
 from tensorflow.keras.applications.mobilenet import preprocess_input
 from tensorflow.keras.preprocessing import image
@@ -88,7 +88,7 @@ def predict_freshness(image_array):
     fresh_sum = np.sum([predictions[i] for i in fresh_indices]) * 100
     rotten_sum = np.sum([predictions[i] for i in rotten_indices]) * 100
 
-    print(f"--- Freshness Debug ---")
+    print("--- Freshness Debug ---")
     print(f"Predicted: {predicted_class}")
     print(f"Total Fresh Prob: {fresh_sum:.2f}%")
     print(f"Total Rotten Prob: {rotten_sum:.2f}%")

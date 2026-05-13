@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 from easyocr import Reader
-import os
+
 
 # Initialize EasyOCR Reader globally to avoid re-initializing on every request
 # Added gpu=False if torch is not configured for GPU, but left default for speed

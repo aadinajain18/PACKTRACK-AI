@@ -75,7 +75,7 @@ def predict_image_class(image_array, weight_factor=2.2):
         base_class = "Capsicum"
 
     # Log the battle between the models
-    print(f"--- Model Comparison ---")
+    print("--- Model Comparison ---")
     print(f"Fine-tuned: {fine_tuned_class} ({fine_tuned_confidence:.2f})")
     print(f"Base Model: {base_class} ({base_confidence:.2f})")
     print(f"Weighted Base: {base_confidence * weight_factor:.2f}")
@@ -91,7 +91,7 @@ def predict_image_class(image_array, weight_factor=2.2):
     # Compare with weighted base model
     weighted_base_confidence = base_confidence * weight_factor
     if weighted_base_confidence > ans["confidence"]:
-        print(f"RESULT: Base Model Wins!")
+        print("RESULT: Base Model Wins!")
         # Keyword-based matching
         is_in_list = False
         for item in integrated_classes:
@@ -122,7 +122,7 @@ def predict_image_class(image_array, weight_factor=2.2):
             "in_list": is_in_list,
         }
     else:
-        print(f"RESULT: Fine-tuned Wins!")
+        print("RESULT: Fine-tuned Wins!")
         # Also ensure fine-tuned class uses keyword matching
         is_in_list = any(item.lower() in ans["class"].lower() for item in integrated_classes)
         ans["in_list"] = is_in_list
