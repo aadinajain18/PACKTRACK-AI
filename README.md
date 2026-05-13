@@ -2,15 +2,24 @@
   <img src="FLIPKART-GRID-main/static/img/logo.png" alt="PackTrack AI Logo" width="120" />
   <h1>PackTrack AI</h1>
   <p><strong>Next-Gen Quality Control & Automated Inventory Management Powered by Computer Vision</strong></p>
+  
+  <p>
+    <a href="https://packtrack-kp15sqzfx-2k22cse2212880-1507s-projects.vercel.app" target="_blank">
+      <img src="https://img.shields.io/badge/Live_Deployment-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Deployment" />
+    </a>
+  </p>
 </div>
 
 ---
 
-## 📌 Overview
+## 📌 About PackTrack AI
 
-**PackTrack AI** is an enterprise-grade AI system designed to automate supply chain inspections. Leveraging a dual-model computer vision pipeline and an event-driven architecture, PackTrack instantly identifies products, detects produce freshness, and reads labels with pinpoint accuracy. 
+**PackTrack AI** is a state-of-the-art, enterprise-grade AI system engineered to revolutionize supply chain inspections and automated inventory management. By orchestrating a sophisticated dual-model computer vision pipeline and an event-driven WebSocket architecture, PackTrack intelligently identifies products, executes high-precision produce freshness grading, and performs advanced Optical Character Recognition (OCR) to extract critical label data with pinpoint accuracy.
 
-Whether processing real-time video streams or uploaded images, PackTrack delivers instantaneous, high-fidelity analytics to a live WebSockets dashboard, eliminating the need for manual quality control checks.
+Built for scale and industrial impact, PackTrack seamlessly processes both real-time video feeds and static images. It delivers instantaneous, high-fidelity analytics directly to a live WebSockets dashboard—effectively eliminating human error and the need for manual quality control checks in high-throughput environments.
+
+**🚀 Live Demo:** [View PackTrack AI on Vercel](https://packtrack-kp15sqzfx-2k22cse2212880-1507s-projects.vercel.app)
+*(Note: Vercel serverless size limits may restrict heavy ML backend processes, but the complete frontend and architecture are live.)*
 
 ## 🚀 Key Features
 
