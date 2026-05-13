@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PackTrack | Digital Records</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'sans-serif'] },
+            colors: {
+              brand: {
+                50: '#f0fdfa', 100: '#ccfbf1', 500: '#14b8a6', 600: '#0d9488', 900: '#134e4a', 950: '#042f2e',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body { background-color: #030712; color: #f9fafb; }
+      .glass-nav { background: rgba(3, 7, 18, 0.7); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+      .glass-card { background: rgba(31, 41, 55, 0.4); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.05); }
+      table { border-collapse: separate; border-spacing: 0; width: 100%; }
+      th { background-color: rgba(20, 184, 166, 0.1); color: #2dd4bf; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem; padding: 1rem; text-align: left; border-bottom: 1px solid rgba(45, 212, 191, 0.2); }
+      td { padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #d1d5db; font-size: 0.875rem; transition: background-color 0.2s; }
+      tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+      tr:last-child td { border-bottom: none; }
+    </style>
+  </head>
+  <body class="antialiased selection:bg-brand-500 selection:text-white pb-20">
+
+    <!-- Navigation -->
+    <header class="fixed w-full top-0 z-50 glass-nav">
+      <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3 group">
+          <div class="w-12 h-12 flex items-center justify-center transform group-hover:scale-105 transition-transform duration-300 shadow-lg shadow-brand-500/20 rounded-xl overflow-hidden bg-black">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="PackTrack Logo" class="w-full h-full object-cover">
+          </div>
+          <span class="text-2xl font-bold tracking-tight">Pack<span class="text-brand-500">Track</span></span>
+        </a>
+        <nav class="hidden md:flex space-x-8 items-center text-sm font-medium text-gray-300">
+          <a href="/detect" class="hover:text-white transition-colors">Scanner</a>
+          <a href="/results" class="hover:text-white transition-colors">Live Dashboard</a>
+          <a href="/records" class="px-5 py-2.5 rounded-full bg-brand-600 hover:bg-brand-500 transition-all shadow-lg shadow-brand-500/25 text-white">Digital Records</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="pt-32 max-w-7xl mx-auto px-6">
+      <div class="mb-12">
+        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-2">Digital <span class="text-brand-400">Records</span></h1>
+        <p class="text-gray-400 text-lg">Historical database of all scanned packages, verified items, and freshness scores.</p>
+      </div>
+
+      <div class="space-y-6">
+        {% if not packages %}
+          <div class="glass-card p-12 text-center rounded-2xl">
+            <svg class="w-16 h-16 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+            <h3 class="text-xl font-bold text-white mb-2">No Records Found</h3>
+            <p class="text-gray-400 mb-6">Start a New Package session on the Scanner page to generate records.</p>
+            <a href="/detect" class="inline-block bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-lg shadow-brand-500/25">Open Scanner</a>
+          </div>
+        {% endif %}
+
+        {% for pkg in packages %}
+        <!-- Accordion Item -->
+        <div class="glass-card rounded-2xl overflow-hidden shadow-xl border border-gray-800">
+          
+          <!-- Accordion Header -->
+          <button class="w-full p-6 flex items-center justify-between bg-gray-800/30 hover:bg-gray-800/50 transition-colors focus:outline-none" onclick="toggleAccordion('pkg-{{ pkg.id }}')">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-lg bg-brand-500/20 flex items-center justify-center border border-brand-500/30">
+                <svg class="w-6 h-6 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+              </div>
+              <div class="text-left">
+                <h3 class="text-xl font-bold text-white tracking-tight">{{ pkg.unique_id }}</h3>
+                <p class="text-sm text-gray-400 mt-1">Scanned on: {{ pkg.created_at[:19] }} &bull; {{ pkg.scanned_items|length }} Items</p>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+              <span class="px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider">
+                Status: Logged
+              </span>
+              <svg id="icon-pkg-{{ pkg.id }}" class="w-6 h-6 text-gray-400 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+          </button>
+
+          <!-- Accordion Content (Table) -->
+          <div id="pkg-{{ pkg.id }}" class="hidden border-t border-gray-800 bg-black/20 overflow-x-auto">
+            {% if pkg.scanned_items %}
+            <table class="w-full text-left border-collapse min-w-[800px]">
+              <thead>
+                <tr>
+                  <th class="w-12 pl-6">#</th>
+                  <th>Item / Product</th>
+                  <th>Freshness Score</th>
+                  <th>Final Grade</th>
+                  <th>Pack Size</th>
+                  <th>MFG Date</th>
+                  <th>EXP Date</th>
+                  <th>Detected MRP</th>
+                  <th class="text-right pr-6">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in pkg.scanned_items %}
+                <tr>
+                  <td class="pl-6 text-gray-500">{{ loop.index }}</td>
+                  <td class="font-medium text-white">{{ item.name }}</td>
+                  <td>
+                    <!-- Score Badge -->
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                      {{ item.score_percentage }} Confidence
+                    </span>
+                  </td>
+                  <td>
+                     <!-- Grade styling based on content -->
+                     {% if "A" in item.status or "Fresh" in item.status %}
+                       <span class="text-green-400 font-medium">{{ item.status }}</span>
+                     {% elif "Expired" in item.status or "Rotten" in item.status or "C" in item.status or "D" in item.status %}
+                       <span class="text-red-400 font-medium">{{ item.status }}</span>
+                     {% else %}
+                       <span class="text-yellow-400 font-medium">{{ item.status }}</span>
+                     {% endif %}
+                  </td>
+                  <td>{{ item.pack_size }}</td>
+                  <td>{{ item.mfg_date }}</td>
+                  <td>{{ item.exp_date }}</td>
+                  <td>{{ item.mrp }}</td>
+                  <td class="text-right pr-6">
+                    {% if item.corrected_label %}
+                      <span class="text-brand-400 text-xs font-medium bg-brand-500/10 px-2 py-1 rounded">Fixed: {{ item.corrected_label }}</span>
+                    {% else %}
+                      <button onclick="reportError({{ item.id }})" class="text-xs px-3 py-1.5 bg-gray-800 text-gray-300 border border-gray-700 rounded-lg hover:bg-brand-600 hover:text-white hover:border-brand-500 transition-colors">Fix Error</button>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <div class="p-8 text-center text-gray-500 text-sm">
+              No items were recorded in this package session.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </main>
+
+    <script>
+      function toggleAccordion(id) {
+        const content = document.getElementById(id);
+        const icon = document.getElementById('icon-' + id);
+        if (content.classList.contains('hidden')) {
+          content.classList.remove('hidden');
+          icon.classList.add('rotate-180');
+        } else {
+          content.classList.add('hidden');
+          icon.classList.remove('rotate-180');
+        }
+      }
+
+      function reportError(itemId) {
+        const correctLabel = prompt("Enter the correct Name or Grade for this item:");
+        if (!correctLabel) return;
+        
+        fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ item_id: itemId, corrected_label: correctLabel })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'success') {
+            alert('Feedback saved! Image has been sent to the training folder.');
+            window.location.reload();
+          } else {
+            alert('Error submitting feedback.');
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

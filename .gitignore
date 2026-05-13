@@ -1,0 +1,20 @@
+.DS_Store
+.env
+venv/
+venv310/
+__pycache__/
+*.pyc
+scratch/
+training_data/
+static/uploads/
+packtrack.db
+
+# Summaries and PDFs
+SUMMARY*
+summary*
+Summary*
+PackTrack-AI.pdf
+PackTrack AI.pdf
+PACKTRACK-AI.pdf
+PACKTRACK AI.pdf
+*.pdf

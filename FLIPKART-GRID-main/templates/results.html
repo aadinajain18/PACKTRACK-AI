@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PackTrack | Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'sans-serif'] },
+            colors: {
+              brand: {
+                50: '#f0fdfa', 100: '#ccfbf1', 500: '#14b8a6', 600: '#0d9488', 900: '#134e4a', 950: '#042f2e',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body { background-color: #030712; color: #f9fafb; }
+      .glass-nav {
+        background: rgba(3, 7, 18, 0.7); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .glass-card {
+        background: rgba(31, 41, 55, 0.4); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      
+      /* Custom Table Styling for Glassmorphism */
+      table { border-collapse: separate; border-spacing: 0; width: 100%; }
+      th {
+        background-color: rgba(20, 184, 166, 0.1); color: #2dd4bf;
+        font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem;
+        padding: 1rem; text-align: left; border-bottom: 1px solid rgba(45, 212, 191, 0.2);
+      }
+      th:first-child { border-top-left-radius: 0.75rem; }
+      th:last-child { border-top-right-radius: 0.75rem; }
+      td {
+        padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: #d1d5db; font-size: 0.875rem; transition: background-color 0.2s;
+      }
+      tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+      tr:last-child td { border-bottom: none; }
+      tr:last-child td:first-child { border-bottom-left-radius: 0.75rem; }
+      tr:last-child td:last-child { border-bottom-right-radius: 0.75rem; }
+    </style>
+  </head>
+  <body class="antialiased selection:bg-brand-500 selection:text-white pb-20">
+
+    <!-- Navigation -->
+    <header class="fixed w-full top-0 z-50 glass-nav">
+      <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3 group">
+          <div class="w-12 h-12 flex items-center justify-center transform group-hover:scale-105 transition-transform duration-300 shadow-lg shadow-brand-500/20 rounded-xl overflow-hidden bg-black">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="PackTrack Logo" class="w-full h-full object-cover">
+          </div>
+          <span class="text-2xl font-bold tracking-tight">Pack<span class="text-brand-500">Track</span></span>
+        </a>
+        <nav class="hidden md:flex space-x-6 items-center text-sm font-medium text-gray-300">
+          <a href="/detect" class="hover:text-white transition-colors">Scanner</a>
+          <a href="/results" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors border border-white/10 hover:border-white/30 text-white">Live Dashboard</a>
+          <a href="/records" class="hover:text-white transition-colors">Digital Records</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-32 max-w-7xl mx-auto px-6">
+      <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-2">Analytics <span class="text-brand-400">Dashboard</span></h1>
+          <p class="text-gray-400 text-lg">Real-time inspection results streaming from the Vision AI Engine.</p>
+        </div>
+        <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-sm font-medium h-fit">
+          <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+          Live WebSocket Connection
+        </div>
+      </div>
+
+      <!-- Results Table -->
+      <div class="glass-card rounded-2xl shadow-2xl overflow-hidden border border-gray-800">
+        <div class="overflow-x-auto">
+          <table id="results-table" class="w-full text-left border-collapse">
+            <thead>
+              <tr>
+                <th class="w-16">ID</th>
+                <th>Item Name</th>
+                <th>Brand</th>
+                <th>Pack Size</th>
+                <th>MFG Date</th>
+                <th>EXP Date</th>
+                <th>MRP</th>
+                <th>Status / Grade</th>
+              </tr>
+            </thead>
+            <tbody id="results-body">
+              <!-- Rows will be dynamically appended here via WebSockets -->
+              <tr id="empty-state">
+                <td colspan="8" class="text-center py-12 text-gray-500">
+                  <div class="flex flex-col items-center">
+                    <svg class="w-12 h-12 mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    <p>Waiting for incoming scan data...</p>
+                    <p class="text-sm mt-1">Open the <a href="/detect" class="text-brand-400 hover:text-brand-300 underline">Scanner</a> in another tab to begin.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Script injected exactly as before -->
+    <script src="{{url_for('static', filename='js/results.js')}}"></script>
+    
+    <!-- Small script to hide empty state when data arrives -->
+    <script>
+      // Quick mutation observer to hide the empty state placeholder
+      const targetNode = document.getElementById('results-body');
+      const observerOptions = { childList: true };
+      const observer = new MutationObserver((mutationsList) => {
+        for (const mutation of mutationsList) {
+          if (mutation.type === 'childList') {
+            const emptyState = document.getElementById('empty-state');
+            if (emptyState && targetNode.children.length > 1) {
+              emptyState.style.display = 'none';
+            }
+          }
+        }
+      });
+      if (targetNode) observer.observe(targetNode, observerOptions);
+    </script>
+  </body>
+</html>
