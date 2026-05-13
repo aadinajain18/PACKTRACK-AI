@@ -1,131 +1,87 @@
-# GRID 6.0 - Fruit & Vegetable Detection and Freshness Analysis
+<div align="center">
+  <img src="FLIPKART-GRID-main/static/img/logo.png" alt="PackTrack AI Logo" width="120" />
+  <h1>PackTrack AI</h1>
+  <p><strong>Next-Gen Quality Control & Automated Inventory Management Powered by Computer Vision</strong></p>
+</div>
 
-## Overview
+---
 
-GRID 6.0 is a project that detects fruits and vegetables in images and analyzes their freshness. Additionally, it processes non-fruit/vegetable images using OCR to extract details such as product name, brand, pack size, manufacturing date, expiry date, and MRP. The project utilizes a Flask backend, a MobileNet-based object detection model, a fine-tuned freshness detection model, and AWS OCR for text extraction.
+## 📌 Overview
 
-## Features
+**PackTrack AI** is an enterprise-grade AI system designed to automate supply chain inspections. Leveraging a dual-model computer vision pipeline and an event-driven architecture, PackTrack instantly identifies products, detects produce freshness, and reads labels with pinpoint accuracy. 
 
-- **Fruit & Vegetable Detection**: Identifies whether the object in the image is a fruit or vegetable.
-- **Freshness Analysis**: Classifies the freshness of supported fruits and vegetables on a graded scale from "Super Fresh" (A+) to "Rotten" (D).
-- **OCR Processing**: For non-fruit/vegetable images, it extracts key information such as product name, brand, expiry date, etc.
-- **Real-Time Image Detection**: The frontend allows users to capture an image, which is analyzed in real-time and results are displayed.
-- **Integration with OpenAI**: Extracted OCR details are enhanced with the help of OpenAI's language models to refine and categorize product information.
+Whether processing real-time video streams or uploaded images, PackTrack delivers instantaneous, high-fidelity analytics to a live WebSockets dashboard, eliminating the need for manual quality control checks.
 
-## Tech Stack
+## 🚀 Key Features
 
-- **Frontend**: Tailwind CSS, HTML
-- **Backend**: Flask with WebSockets (via Socket.IO)
-- **Models**:
-  - Base MobileNet model for object identification
-  - Fine-tuned MobileNet model for fruit and vegetable classification and freshness detection
-- **OCR**: AWS OCR for text extraction and OpenAI for product details analysis
-- **Image Processing**: OpenCV and PIL for handling image formats
+### 🔍 Cross-Model Verification
+Our dual-model pipeline combines fine-tuned specialized recognition with general-purpose AI, effectively eliminating misidentifications between similar objects (e.g., Tomatoes vs. Oranges).
 
-## Supported Classes for Freshness Detection
+### 🌿 Strict Quality Grading
+Equipped with an ultra-sensitive rot and freshness detection neural network, PackTrack accurately grades produce on a standard industrial scale:
+- **A+ (Super Fresh)**: 90% – 100%
+- **A (Fresh)**: 80% – 89%
+- **B (Medium Fresh)**: 60% – 79%
+- **C (Stale)**: 40% – 59%
+- **D (Rotten)**: < 40%
 
-The following fruits and vegetables are supported for freshness detection:
+### 📅 Smart OCR Extraction
+PackTrack utilizes advanced offline and cloud-based Optical Character Recognition (OCR) backed by NLP to automatically interpret manufacturing dates, expiry dates, brands, and MRPs directly from complex packaging, using regular expressions to actively flag expired inventory.
 
-- **Fruits**: Apple, Banana, Grape, Guava, Mango, Orange, Pomegranate, Strawberry
-- **Vegetables**: Bell Pepper, Carrot, Cucumber, Ladyfinger, Potato, Tomato
+### 📊 Real-Time WebSocket Dashboard
+The moment an item is scanned or an image uploaded, results are broadcast instantly via WebSockets to the Live Analytics Dashboard. Track status, dates, and item counts simultaneously with zero refresh latency.
 
-### Freshness Grading Scale:
+## 🛠️ Technology Stack
 
-- **A+ (Super Fresh)**: 90% <= Freshness <= 100%
-- **A (Fresh)**: 80% <= Freshness < 90%
-- **B (Medium Fresh)**: 60% <= Freshness < 80%
-- **C (Stale)**: 40% <= Freshness < 60%
-- **D (Rotten)**: Freshness < 40%
+- **Backend Architecture**: Python, Flask, Socket.io
+- **Computer Vision & AI**: OpenCV, MobileNet (Base & Fine-Tuned), EasyOCR, AWS Textract, OpenAI API
+- **Frontend Presentation**: Tailwind CSS, HTML5, Vanilla JavaScript
+- **Database / Data Storage**: SQLite (Permanent structured records)
 
-## Installation and Setup
+## ⚙️ Quick Start Guide
 
-1. **Clone the repository**:
-    ```bash
-    git clone https://github.com/Dev-Reddy/FLIPKART_GRID_6.0_ROBOTICS.git
-    cd FLIPKART_GRID_6.0_ROBOTICS
-    ```
+### 1. Clone the Repository
+```bash
+git clone https://github.com/aadinajain18/PACKTRACK-AI.git
+cd PACKTRACK-AI
+```
 
-2. **Install dependencies**:
-    Create a virtual environment and install required dependencies:
-    ```bash
-    python3 -m venv venv
-    source venv/bin/activate
-    pip install -r requirements.txt
-    ```
+### 2. Environment Setup
+Create a virtual environment and install the required dependencies:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
 
-3. **Run the Flask App**:
-    ```bash
-    python app.py
-    ```
+### 3. Configuration
+Ensure your `.env` file is configured with the necessary API keys (AWS/OpenAI) for the OCR and NLP pipeline:
+```env
+AWS_ACCESS_KEY_ID=your_aws_key
+AWS_SECRET_ACCESS_KEY=your_aws_secret
+OPENAI_API_KEY=your_openai_key
+```
 
-4. **Access the Application**:
-    Open your browser and go to `http://localhost:3100/` to use the detection interface.
+### 4. Launch the Platform
+```bash
+python app.py
+```
+Open your browser and navigate to `http://localhost:3100/` to access the PackTrack AI dashboard.
 
-## Usage
+## 📂 System Architecture
 
-### Detection Flow
+- `app.py`: The application entry point orchestrating Flask routes and bidirectional WebSocket events.
+- `analyzer.py`: The core intelligence routing engine that processes images through appropriate models.
+- `src/scripts/identify_object.py`: MobileNet-based generic object detection.
+- `src/scripts/freshness_detection.py`: Fine-tuned produce grading logic.
+- `src/scripts/ocr_aws.py` & `ocr_details_openai.py`: Intelligent text extraction and categorization via LLM.
+- `database.py`: Robust data management and retrieval logic for permanent system records.
 
-1. **Click an Image** on the `/detect` page.
-2. The image is sent to the Flask backend via WebSocket.
-3. **Object Detection**: The image is first processed using a base MobileNet model and a fine-tuned model to determine if it is a fruit/vegetable.
-4. **Freshness Analysis**: If a fruit or vegetable is detected, the freshness is classified based on the predefined scale.
-5. **OCR Analysis**: If the object is not a fruit/vegetable, the image undergoes OCR for extracting product details.
-6. The combined **results are displayed** on the `/results` page.
+## 📈 Future Roadmap
 
-### API Endpoints
+- Expansion of supported fruit/vegetable classes for broader agricultural use-cases.
+- Multi-camera orchestration for continuous factory-line conveyor belt scanning.
+- Integration of Active Learning to automatically flag and correct edge-case misidentifications, retraining models autonomously.
 
-- **Home**: `GET /` - Loads the homepage.
-- **Detect**: `GET /detect` - Opens the camera feed and detection page.
-- **Results**: `GET /results` - Displays the results of the image analysis.
-- **Analyze**: `POST /analyze` - Analyzes the uploaded image for object detection, freshness, and OCR.
-
-## Code Structure
-
-- `app.py`: The main Flask application file, handling routes and WebSocket connections.
-- `analyzer.py`: Processes the input image, performing object detection, freshness analysis, or OCR, and returns results.
-- `src/scripts/identify_object.py`: Contains logic for identifying fruits/vegetables using MobileNet.
-- `src/scripts/freshness_detection.py`: Contains logic for detecting the freshness of fruits/vegetables.
-- `src/scripts/ocr_aws.py`: Implements AWS OCR functionality.
-- `src/scripts/ocr_details_openai.py`: Fetches product details from extracted OCR text using OpenAI.
-
-## Future Improvements
-
-- Extend the freshness detection to support more classes of fruits and vegetables.
-- Improve OCR accuracy and support multiple OCR engines for redundancy.
-- Optimize the performance of the detection and analysis pipeline for faster real-time results.
-
-## Contributors
-
--[Sharad Chandra Reddy](https://www.linkedin.com/in/sharad-chandra-reddy/)
-
--[Dev Reddy](https://www.linkedin.com/in/devreddy07)
-  
-
-## License
-
+## 📄 License
 This project is licensed under the MIT License.
-
-## Acknowledgements
-
-- **MobileNet** for object detection
-- **AWS OCR** for text recognition
-- **OpenAI** for text analysis
-- **Tailwind CSS** for frontend design
-
-## References
-
-Data sets:
-
-1. [Fresh and Stale Classification](https://www.kaggle.com/datasets/swoyam2609/fresh-and-stale-classification)
-2. [Fruits and Vegetables Dataset](https://www.kaggle.com/datasets/muhriddinmuxiddinov/fruits-and-vegetables-dataset/data)
-3. [Fresh and Stale Images of Fruits and Vegetables](https://www.kaggle.com/datasets/raghavrpotdar/fresh-and-stale-images-of-fruits-and-vegetables/data)
-4. [Fruits Fresh and Rotten for Classification](https://www.kaggle.com/datasets/sriramr/fruits-fresh-and-rotten-for-classification)
-5. [Mango Detector (Fresh or Rotten)](https://universe.roboflow.com/philippines-mango-classification-4-types-rotten-or-fresh/mango-detector-fresh-or-rotten/dataset/2/download)
-6. [NIAID Dataset](https://data.niaid.nih.gov/resources?id=ZENODO_7224689)
-7. [Mendeley Dataset - Freshness Detection](https://data.mendeley.com/datasets/xkbjx8959c/1)
-8. [Freshness Article - ScienceDirect](https://www.sciencedirect.com/science/article/pii/S2352340922007594)
-9. [Mendeley Dataset - Fruits and Vegetables](https://data.mendeley.com/datasets/bdd69gyhv8/1)
-10. [Random Images Dataset](https://www.kaggle.com/datasets/ezzzio/random-images)
-11. [Random Image Sample Dataset](https://www.kaggle.com/datasets/pankajkumar2002/random-image-sample-dataset?select=data)
-12. [Supermarket Groceries Image Dataset](https://www.kaggle.com/datasets/aashithakanagala/supermarket-groceries-image-dataset?select=IMG_20220318_180707.jpg)
-13. [Grocery Dataset](https://universe.roboflow.com/new-workspace-wfzw3/grocery-dataset-q9fj2/dataset/5)
